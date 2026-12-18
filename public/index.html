@@ -196,7 +196,7 @@ function draw(){
  const u=me();
  $('#who').textContent=u?u.name:'';$('#hs').style.display=!u&&intro?'':'none';$('#tm').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙';if(u&&u.role==='teacher'&&view==='learn')view='tt';if(u&&u.role==='admin'&&!['ao','as','aset'].includes(view))view='ao';
  const tabs=!u?[]:u.role==='admin'?[['ao','Overview'],['as','Students'],['aset','Settings']]:isT()?[['tt','Today'],['tl','Lessons'],['tp','Topics'],['ts','Students'],['ti','Inbox'],['rank','Ranking']]:[['learn','Learn'],['inbox','Inbox'+sBadge()],['practice','Practice'],['rank','Ranking'],['plans','Plans']];
- $('#nav').innerHTML=tabs.map(t=>`<button class="${view===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${NI[t[0]]||''}</i><span>${t[1]}</span></button>`).join('')+(u?'<button onclick="out()"><i>🚪</i><span>Sign out</span></button>':'');
+ $('#nav').innerHTML=tabs.map(t=>`<button class="${view===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${NI[t[0]]||''}</i><span>${t[1]}</span></button>`).join('')+(u?'<button onclick="out()"><i>🚪</i><span>Log out</span></button>':'');
  $('#app').innerHTML=!u?(intro?introV():authV()):({tp:tTopicsV,ao:aOverviewV,as:aStudentsV,aset:aSettingsV,tt:tTodayV,ts:tStudentsV,ti:tInboxV,tl:tLessonsV,learn:sLearnV,lesson:sLessonV,inbox:sInboxV,practice:sPracticeV,topic:sTopicV,test:testV,rank:sRankV,plans:sPlansV,studio:studioV,reviews:reviewsV,students:studentsV,cert:sCertV}[view]||learnV)();
 }
 /* ---------- intro ---------- */
@@ -261,12 +261,12 @@ function sync(u){const k='s'+u.id;db.users[k]=Object.assign({done:{}},db.users[k
 let mode='in';
 function authV(){return `<h1>Learn English, one class at a time.</h1>
 <p class="mut">Take a 5-minute level test, follow short lessons and practise speaking from day one.</p>
-<div class="card"><div class="tabs"><button class="${mode==='in'?'on':''}" onclick="mode='in';draw()">Sign in</button><button class="${mode==='up'?'on':''}" onclick="mode='up';draw()">Create account</button></div>
+<div class="card"><h2 style="margin-top:0">${mode==='up'?'Create your account':'Log in'}</h2>
 ${mode==='up'?'<label>Full name</label><input id="nm" autocomplete="name">':''}
 <label>WhatsApp number</label><input id="ph" inputmode="tel" autocomplete="tel">
 <label>Password</label><input id="pw" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}">
-<p class="bad" id="err">${esc(msg)}</p><button class="p" onclick="login()">${mode==='up'?'Create account':'Sign in'}</button>
-<p class="mut">New students get a free 24-hour trial after the level test.</p></div>`}
+<p class="bad" id="err">${esc(msg)}</p><button class="p" onclick="login()">${mode==='up'?'Sign up':'Log in'}</button>
+${mode==='up'?`<p class="mut">Already have an account? <a href="#" onclick="mode='in';msg='';draw();return false">Log in</a></p>`:`<p class="mut">New here? <a href="#" onclick="mode='up';msg='';draw();return false">Sign up</a> and get a free 24-hour trial after the level test.</p>`}</div>`}
 async function login(){
  const name=($('#nm')||{}).value||'',phone=$('#ph').value,pw=$('#pw').value;
  try{
@@ -275,7 +275,7 @@ async function login(){
   sync(d.user);msg='';view=d.user.role==='teacher'||d.user.level?'learn':'test';draw();
  }catch(e){$('#err').textContent=e.message}
 }
-function out(){TOKEN='';try{localStorage.removeItem('occ_token')}catch(e){}db.me=null;intro=true;save();view='learn';draw()}
+function out(){mode='in';TOKEN='';try{localStorage.removeItem('occ_token')}catch(e){}db.me=null;intro=true;save();view='learn';draw()}
 db.me=null;intro=true;
 if(TOKEN)api('/api/me').then(u=>{sync(u);intro=false;view=u.role==='teacher'||u.level?'learn':'test';draw()}).catch(()=>{TOKEN='';db.me=null;draw()});
 /* ---------- placement test ---------- */
